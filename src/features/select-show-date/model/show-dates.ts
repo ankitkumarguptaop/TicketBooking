@@ -1,22 +1,20 @@
+import { addDaysToDateKey, fromIndiaDateKey, toIndiaDateKey } from "@/shared/lib/india-date-key";
+
 export type ShowDate = {
-  /** YYYY-MM-DD in local time, used in the URL. */
+  /** YYYY-MM-DD in India time, used in the URL and sent to the API as `?date=`. */
   key: string;
+  /** Noon India time on that day. Format it with `timeZone: indiaTimeZone`. */
   date: Date;
 };
 
 const bookableDays = 7;
 
-export function toDateKey(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-/** Today plus the next six days, each at local midnight. */
+/** Today plus the next six days, in India time (the API's `date` filter is India time too). */
 export function getShowDates(now: Date): ShowDate[] {
+  const todayKey = toIndiaDateKey(now);
   return Array.from({ length: bookableDays }, (_, offset) => {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-    return { key: toDateKey(date), date };
+    const key = addDaysToDateKey(todayKey, offset);
+    return { key, date: fromIndiaDateKey(key) };
   });
 }
 

@@ -1,11 +1,12 @@
 import { ShowtimeButton, type Show } from "@/entities/show";
+import { indiaTimeZone } from "@/shared/lib/india-date-key";
 
 type Props = {
   /** Shows of one theatre. Never empty. */
   shows: Show[];
 };
 
-const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: indiaTimeZone, hour: "numeric", minute: "2-digit" });
 
 export function TheatreShowtimes({ shows }: Props) {
   const { theatreName, city } = shows[0];

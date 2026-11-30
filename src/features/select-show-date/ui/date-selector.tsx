@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { indiaTimeZone } from "@/shared/lib/india-date-key";
 import { cn } from "@/shared/lib/utils";
 
 import type { ShowDate } from "../model/show-dates";
@@ -9,9 +10,11 @@ type Props = {
   selectedKey: string;
 };
 
-const weekdayFormat = new Intl.DateTimeFormat("en-IN", { weekday: "short" });
-const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short" });
-const fullDateFormat = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" });
+const timeZone = indiaTimeZone;
+const weekdayFormat = new Intl.DateTimeFormat("en-IN", { timeZone, weekday: "short" });
+const dayFormat = new Intl.DateTimeFormat("en-IN", { timeZone, day: "numeric" });
+const monthFormat = new Intl.DateTimeFormat("en-IN", { timeZone, month: "short" });
+const fullDateFormat = new Intl.DateTimeFormat("en-IN", { timeZone, weekday: "long", day: "numeric", month: "long" });
 
 export function DateSelector({ dates, selectedKey }: Props) {
   return (
@@ -34,7 +37,7 @@ export function DateSelector({ dates, selectedKey }: Props) {
                 )}
               >
                 <span className="text-[0.625rem] font-medium uppercase">{weekdayFormat.format(date)}</span>
-                <span className="text-xl font-bold">{date.getDate()}</span>
+                <span className="text-xl font-bold">{dayFormat.format(date)}</span>
                 <span className="text-[0.625rem] font-medium uppercase">{monthFormat.format(date)}</span>
               </Link>
             </li>

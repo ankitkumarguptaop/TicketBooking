@@ -1,4 +1,5 @@
 import type { Movie } from "@/entities/movie";
+import { isIndiaWeekend, toIndiaDateKey } from "@/shared/lib/india-date-key";
 
 type MovieFilter = {
   id: string;
@@ -6,14 +7,14 @@ type MovieFilter = {
   matches: (movie: Movie, now: Date) => boolean;
 };
 
+// Compared in India time, not the server's timezone, so "today" is the visitor's today.
 function isSameDay(a: Date, b: Date) {
-  return a.toDateString() === b.toDateString();
+  return toIndiaDateKey(a) === toIndiaDateKey(b);
 }
 
 function isThisWeekend(date: Date, now: Date) {
   const daysAway = (date.getTime() - now.getTime()) / 86_400_000;
-  const isWeekendDay = date.getDay() === 0 || date.getDay() === 6;
-  return isWeekendDay && daysAway < 7;
+  return isIndiaWeekend(date) && daysAway < 7;
 }
 
 const hasGenre = (movie: Movie, genre: string) =>

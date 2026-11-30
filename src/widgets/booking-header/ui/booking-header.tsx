@@ -1,3 +1,4 @@
+import { indiaTimeZone } from "@/shared/lib/india-date-key";
 import { Container } from "@/shared/ui/container";
 import { Stepper } from "@/shared/ui/stepper";
 
@@ -12,8 +13,8 @@ type Props = {
 };
 
 const bookingSteps = ["Seats", "Payment", "Ticket"];
-const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
-const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+const dayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: indiaTimeZone, weekday: "short", day: "numeric", month: "short" });
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: indiaTimeZone, hour: "numeric", minute: "2-digit" });
 
 export function BookingHeader({ showId, movieTitle, theatreName, screenName, startsAt }: Props) {
   const start = new Date(startsAt);
