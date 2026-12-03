@@ -1,31 +1,32 @@
+import type { BookingDto } from "@/entities/booking";
 import { baseApi } from "@/shared/api/base-api";
 
 type HoldRequest = {
   showId: string;
-  seatId: string;
+  showSeatIds: string[];
 };
-
-type HoldResponse = {
-  seatId: string;
-  /** Epoch milliseconds when the hold runs out. */
-  heldUntil: number;
-};
-
-const holdDurationMs = 10 * 60 * 1000;
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const holdApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    // Dummy implementations. With the real API these become POST/DELETE /shows/:showId/holds.
-    holdSeat: build.mutation<HoldResponse, HoldRequest>({
-      queryFn: async ({ seatId }) => {
-        await wait(250);
-        return { data: { seatId, heldUntil: Date.now() + holdDurationMs } };
-      },
-    }),
-    releaseSeat: build.mutation<null, HoldRequest>({
-      queryFn: async () => ({ data: null }),
+    /**
+     * POST /bookings: holds the seats for 10 minutes as a pending booking.
+     * 409 BOOKING_SEATS_UNAVAILABLE when someone got a seat first.
+     */
+    holdSeats: build.mutation<{ bookingId: string }, HoldRequest>({
+      query: (body) => ({
+        url: "/bookings",
+        method: "POST",
+        body,
+        // One key per press: a network retry of the same press can't hold twice.
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      }),
+      transformResponse: (dto: BookingDto) => ({ bookingId: dto.id }),
+      invalidatesTags: (_result, _error, { showId }) => [
+        { type: "SeatMap", id: showId },
+        { type: "Booking", id: "LIST" },
+      ],
     }),
   }),
 });
+
+export const { useHoldSeatsMutation } = holdApi;

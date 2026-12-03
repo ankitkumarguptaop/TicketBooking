@@ -1,6 +1,8 @@
 export type MovieStatus = "now-showing" | "coming-soon";
 
-export type PosterTone = "violet" | "teal" | "orange" | "green" | "berry" | "slate";
+import type { PosterTone } from "@/shared/lib/poster-tone";
+
+export type { PosterTone };
 
 export type MovieSummary = {
   id: string;

@@ -1,5 +1,5 @@
-import type { ScreenLayoutDto, SeatCategoryDto, ShowPricingDto } from "../model/seat-map-dto";
-import type { Seat, SeatSectionLayout, SeatTier } from "../model/types";
+import type { SeatCategoryDto, SeatMapDto } from "../model/seat-map-dto";
+import type { Seat, SeatSectionLayout, SeatStatus, SeatTier } from "../model/types";
 
 const tierByCategory: Record<SeatCategoryDto, SeatTier> = {
   RECLINER: "recliner",
@@ -13,14 +13,19 @@ const tierLabel: Record<SeatTier, string> = {
   regular: "Regular",
 };
 
+export const statusByDto: Record<SeatMapDto["seats"][number]["status"], SeatStatus> = {
+  AVAILABLE: "available",
+  HELD: "held",
+  BOOKED: "booked",
+};
+
 /**
- * Turns the screen's chair positions and the show's prices into sections → rows → seats,
- * in the order the admin laid them out (grid row 0 first). A new section starts wherever
- * the seat category changes.
+ * Turns the show's seats into sections → rows → seats, in the order the admin
+ * laid them out (grid row 0 first). A new section starts wherever the seat
+ * category changes. Seat ids are show seat ids, ready for POST /bookings.
  */
-export function buildSeatMap(show: ShowPricingDto, layout: ScreenLayoutDto) {
-  const priceByTier = new Map(show.prices.map((price) => [tierByCategory[price.category], price.amountMinor / 100]));
-  const ordered = [...layout.seats].sort((a, b) => a.gridRow - b.gridRow || a.gridCol - b.gridCol);
+export function buildSeatMap(dto: SeatMapDto) {
+  const ordered = [...dto.seats].sort((a, b) => a.gridRow - b.gridRow || a.gridCol - b.gridCol);
   const firstColumn = Math.min(...ordered.map((seat) => seat.gridCol));
 
   const sections: SeatSectionLayout[] = [];
@@ -29,33 +34,31 @@ export function buildSeatMap(show: ShowPricingDto, layout: ScreenLayoutDto) {
   let row: SeatSectionLayout["rows"][number] | undefined;
   let columnCount = 0;
 
-  for (const dto of ordered) {
-    const tier = tierByCategory[dto.category];
-    const price = priceByTier.get(tier);
+  for (const item of ordered) {
+    const tier = tierByCategory[item.category];
+    const price = item.priceAmountMinor / 100;
 
     if (section?.tier !== tier) {
-      section = { id: `${tier}-${dto.gridRow}`, tier, label: tierLabel[tier], price: price ?? 0, rows: [] };
+      section = { id: `${tier}-${item.gridRow}`, tier, label: tierLabel[tier], price, rows: [] };
       sections.push(section);
       row = undefined;
     }
-    if (row?.id !== String(dto.gridRow)) {
-      row = { id: String(dto.gridRow), label: dto.row, seats: [] };
+    if (row?.id !== String(item.gridRow)) {
+      row = { id: String(item.gridRow), label: item.row, seats: [] };
       section.rows.push(row);
     }
 
-    const column = dto.gridCol - firstColumn + 1;
+    const column = item.gridCol - firstColumn + 1;
     columnCount = Math.max(columnCount, column);
-    row.seats.push({ id: dto.id, number: dto.number, column });
+    row.seats.push({ id: item.id, number: item.number, column });
     seats.push({
-      id: dto.id,
-      label: `${dto.row}${dto.number}`,
-      row: dto.row,
-      number: dto.number,
+      id: item.id,
+      label: `${item.row}${item.number}`,
+      row: item.row,
+      number: item.number,
       tier,
-      price: price ?? 0,
-      // Held/booked come from the booking API, which doesn't exist yet. A seat
-      // whose category has no price for this show can't be sold, so it shows as booked.
-      status: price === undefined ? "booked" : "available",
+      price,
+      status: statusByDto[item.status],
     });
   }
 

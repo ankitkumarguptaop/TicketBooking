@@ -34,8 +34,6 @@ export function LoginForm() {
     const result = await login(values);
     const returnPath = getSafeReturnPath(new URLSearchParams(window.location.search).get("next"));
     if ("error" in result && getErrorCode(result.error) === emailNotVerifiedCode) {
-      // Right password, unverified email: no session yet. The API set a fresh
-      // verification cookie, so finish sign-up there, then sign in again.
       toast.error(getErrorMessage(result.error));
       router.push(registerVerifyPathFor(returnPath));
       return;
@@ -43,11 +41,6 @@ export function LoginForm() {
     if ("data" in result && result.data) {
       dispatch(sessionStarted(result.data.user));
       toast.success(`Welcome back, ${result.data.user.fullName}`);
-      // Back to the page that sent us here (?next=...). Read at submit time
-      // instead of with useSearchParams, so the form needs no Suspense boundary.
-      // replace, not push: "Back" shouldn't return to the login form.
-      // Safety net for sessions started before email verification was
-      // required at sign-up: the API no longer signs in unverified emails.
       router.replace(hasRequiredVerification(result.data.user) ? returnPath : verifyPathFor(returnPath));
     }
   }

@@ -1,9 +1,11 @@
 import { createEntityAdapter } from "@reduxjs/toolkit";
+import { io } from "socket.io-client";
 
 import { baseApi } from "@/shared/api/base-api";
+import { env } from "@/shared/config/env";
 
-import { buildSeatMap } from "../lib/build-seat-map";
-import type { ScreenLayoutDto, ShowPricingDto } from "../model/seat-map-dto";
+import { buildSeatMap, statusByDto } from "../lib/build-seat-map";
+import type { SeatMapDto, SeatsChangedMessage } from "../model/seat-map-dto";
 import type { Seat, SeatMap } from "../model/types";
 
 const seatsAdapter = createEntityAdapter<Seat>();
@@ -11,21 +13,45 @@ const seatsAdapter = createEntityAdapter<Seat>();
 const seatMapApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getSeatMap: build.query<SeatMap, string>({
-      // Two requests: the show gives the screen id and prices, then the screen gives the chairs.
-      queryFn: async (showId, _api, _extraOptions, baseQuery) => {
-        const showResult = await baseQuery(`/shows/${showId}`);
-        if (showResult.error) return { error: showResult.error };
-        const show = showResult.data as ShowPricingDto;
-
-        const layoutResult = await baseQuery(`/screens/${show.screenId}/layout`);
-        if (layoutResult.error) return { error: layoutResult.error };
-
-        const { sections, columnCount, seats } = buildSeatMap(show, layoutResult.data as ScreenLayoutDto);
-        return {
-          data: { sections, columnCount, seats: seatsAdapter.setAll(seatsAdapter.getInitialState(), seats) },
-        };
+      query: (showId) => `/shows/${showId}/seat-map`,
+      transformResponse: (dto: SeatMapDto) => {
+        const { sections, columnCount, seats } = buildSeatMap(dto);
+        return { sections, columnCount, seats: seatsAdapter.setAll(seatsAdapter.getInitialState(), seats) };
       },
       providesTags: (_result, _error, showId) => [{ type: "SeatMap", id: showId }],
+      /**
+       * Live seat map: while anyone on this page shows the map, keep one socket
+       * in the show's room and patch seat statuses as other people hold, free
+       * or buy seats. The HTTP response stays the source of truth.
+       */
+      async onCacheEntryAdded(showId, { updateCachedData, cacheDataLoaded, cacheEntryRemoved, dispatch }) {
+        // WebSocket only: no long-polling fallback, so several API instances
+        // work without sticky sessions.
+        const socket = io(`${env.apiUrl}/seat-updates`, { withCredentials: true, transports: ["websocket"] });
+        let wasConnected = false;
+        socket.on("connect", () => {
+          socket.emit("join", showId);
+          // Back after a drop: updates may have been missed, so reload once.
+          if (wasConnected) dispatch(baseApi.util.invalidateTags([{ type: "SeatMap", id: showId }]));
+          wasConnected = true;
+        });
+        try {
+          await cacheDataLoaded;
+          socket.on("seats-changed", (message: SeatsChangedMessage) => {
+            if (message.showId !== showId) return;
+            updateCachedData((draft) => {
+              for (const change of message.seats) {
+                const seat = draft.seats.entities[change.id];
+                if (seat) seat.status = statusByDto[change.status];
+              }
+            });
+          });
+        } catch {
+          // The entry went away before the first load finished; nothing to patch.
+        }
+        await cacheEntryRemoved;
+        socket.disconnect();
+      },
     }),
   }),
 });
@@ -41,10 +67,3 @@ export function useSeat(showId: string, seatId: string) {
 
 export const selectSeatMap = (state: RootState, showId: string) =>
   seatMapApi.endpoints.getSeatMap.select(showId)(state).data;
-
-/** Marks a seat as held by someone else in the cached seat map. */
-export const seatTakenByOther = (showId: string, seatId: string) =>
-  seatMapApi.util.updateQueryData("getSeatMap", showId, (draft) => {
-    const seat = draft.seats.entities[seatId];
-    if (seat) seat.status = "held";
-  });

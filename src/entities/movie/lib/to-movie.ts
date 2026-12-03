@@ -1,7 +1,9 @@
 import { toIndiaDateKey } from "@/shared/lib/india-date-key";
 
 import type { MovieCertificateDto, MovieDto } from "../model/movie-dto";
-import type { MovieSummary, PosterTone } from "../model/types";
+import { pickPosterTone } from "@/shared/lib/poster-tone";
+
+import type { MovieSummary } from "../model/types";
 
 const certificateLabel: Record<MovieCertificateDto, string> = {
   U: "U",
@@ -13,15 +15,6 @@ const certificateLabel: Record<MovieCertificateDto, string> = {
 };
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
-
-const posterTones: PosterTone[] = ["violet", "teal", "orange", "green", "berry", "slate"];
-
-/** Same movie, same colour on every page. */
-function pickPosterTone(id: string): PosterTone {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return posterTones[hash % posterTones.length];
-}
 
 /** "SCI_FI" → "Sci-fi", "ACTION" → "Action". The API sends genres as enum codes. */
 function toGenreLabel(code: string): string {

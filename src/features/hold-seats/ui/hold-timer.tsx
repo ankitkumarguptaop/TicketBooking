@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { useAppSelector } from "@/shared/lib/store-hooks";
-
-import { selectHoldDeadline } from "../model/seat-hold-slice";
+import { cn } from "@/shared/lib/utils";
 
 type Props = {
-  showId: string;
-  onExpire: () => void;
+  /** Epoch ms when the hold runs out; null hides the timer. */
+  deadline: number | null;
+  onExpire?: () => void;
+  className?: string;
 };
 
 function formatRemaining(ms: number) {
@@ -18,14 +18,20 @@ function formatRemaining(ms: number) {
   return `${minutes}:${seconds}`;
 }
 
-function Countdown({ deadline, onExpire }: { deadline: number; onExpire: () => void }) {
-  // Only mounted in the browser after a hold succeeds, so reading the clock here is safe.
+type CountdownProps = {
+  deadline: number;
+  onExpire?: () => void;
+  className?: string;
+};
+
+function Countdown({ deadline, onExpire, className }: CountdownProps) {
+  // Only mounted in the browser once a hold exists, so reading the clock here is safe.
   const [now, setNow] = useState(() => Date.now());
   const remaining = deadline - now;
 
   useEffect(() => {
     if (remaining <= 0) {
-      onExpire();
+      onExpire?.();
       return;
     }
     const timer = setTimeout(() => setNow(Date.now()), 1000);
@@ -33,15 +39,14 @@ function Countdown({ deadline, onExpire }: { deadline: number; onExpire: () => v
   }, [remaining, onExpire]);
 
   return (
-    <p className="flex h-9 items-center gap-2 rounded-md bg-primary/10 px-3 text-xs text-primary">
+    <p className={cn("flex h-9 items-center gap-2 rounded-md bg-primary/10 px-3 text-xs text-primary", className)}>
       Seats held for
       <span className="text-sm font-bold tabular-nums">{formatRemaining(remaining)}</span>
     </p>
   );
 }
 
-export function HoldTimer({ showId, onExpire }: Props) {
-  const deadline = useAppSelector((state) => selectHoldDeadline(state, showId));
+export function HoldTimer({ deadline, onExpire, className }: Props) {
   if (deadline === null) return null;
-  return <Countdown key={deadline} deadline={deadline} onExpire={onExpire} />;
+  return <Countdown key={deadline} deadline={deadline} onExpire={onExpire} className={className} />;
 }

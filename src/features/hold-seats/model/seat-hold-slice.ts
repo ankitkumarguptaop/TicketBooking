@@ -1,47 +1,46 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
+/** Why the last pick or hold failed, shown under the seat summary. */
 type SeatHoldState = {
   showId: string | null;
-  /** Epoch milliseconds. Set by the first successful hold; later seats don't extend it. */
-  heldUntil: number | null;
   error: string | null;
+  /**
+   * Seats this user is holding (or is about to hold) at checkout. The live
+   * seat map shows them HELD too, but they must not count as "taken by
+   * someone else".
+   */
+  ownHeldSeatIds: string[];
 };
 
 const initialState: SeatHoldState = {
   showId: null,
-  heldUntil: null,
   error: null,
+  ownHeldSeatIds: [],
 };
 
 export const seatHoldSlice = createSlice({
   name: "seatHold",
   initialState,
   reducers: {
-    holdConfirmed(state, { payload }: PayloadAction<{ showId: string; heldUntil: number }>) {
-      if (state.showId !== payload.showId || state.heldUntil === null) {
-        state.showId = payload.showId;
-        state.heldUntil = payload.heldUntil;
-      }
-      state.error = null;
-    },
     holdRejected(state, { payload }: PayloadAction<{ showId: string; message: string }>) {
       state.showId = payload.showId;
       state.error = payload.message;
     },
-    holdReleased(state) {
-      state.heldUntil = null;
+    holdErrorCleared(state) {
+      state.error = null;
     },
-    holdExpired(state) {
-      state.heldUntil = null;
-      state.error = "Your hold expired. Pick your seats again.";
+    ownHoldStarted(state, { payload }: PayloadAction<{ seatIds: string[] }>) {
+      state.ownHeldSeatIds = payload.seatIds;
+    },
+    ownHoldCleared(state) {
+      state.ownHeldSeatIds = [];
     },
   },
 });
 
-export const { holdConfirmed, holdRejected, holdReleased, holdExpired } = seatHoldSlice.actions;
-
-export const selectHoldDeadline = (state: RootState, showId: string) =>
-  state.seatHold.showId === showId ? state.seatHold.heldUntil : null;
+export const { holdRejected, holdErrorCleared, ownHoldStarted, ownHoldCleared } = seatHoldSlice.actions;
 
 export const selectHoldError = (state: RootState, showId: string) =>
   state.seatHold.showId === showId ? state.seatHold.error : null;
+
+export const selectOwnHeldSeatIds = (state: RootState) => state.seatHold.ownHeldSeatIds;

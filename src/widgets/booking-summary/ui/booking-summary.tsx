@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
-import { selectHoldError } from "@/features/hold-seats";
-import { selectBookingSummary } from "@/features/select-seats";
-import { useAppSelector } from "@/shared/lib/store-hooks";
-import { Button } from "@/shared/ui/button";
+import { HoldSeatsButton, selectHoldError } from "@/features/hold-seats";
+import { selectBookingSummary, selectionCleared, selectSelectedSeatIds } from "@/features/select-seats";
+import { useAppDispatch, useAppSelector } from "@/shared/lib/store-hooks";
 
 type Props = {
   showId: string;
@@ -14,7 +11,9 @@ type Props = {
 const rowClassName = "flex items-center justify-between gap-4 border-t border-border pt-3 text-xs";
 
 export function BookingSummary({ showId }: Props) {
+  const dispatch = useAppDispatch();
   const summary = useAppSelector((state) => selectBookingSummary(state, showId));
+  const seatIds = useAppSelector((state) => selectSelectedSeatIds(state, showId));
   const holdError = useAppSelector((state) => selectHoldError(state, showId));
   const hasSeats = summary.seatCount > 0;
 
@@ -49,15 +48,7 @@ export function BookingSummary({ showId }: Props) {
         <span>Rs {summary.total}</span>
       </p>
 
-      {hasSeats ? (
-        <Button asChild size="lg" className="w-full">
-          <Link href={`/checkout/bk_${showId}`}>Proceed to pay</Link>
-        </Button>
-      ) : (
-        <Button size="lg" className="w-full" disabled>
-          Proceed to pay
-        </Button>
-      )}
+      <HoldSeatsButton showId={showId} showSeatIds={seatIds} onSeatsTaken={() => dispatch(selectionCleared())} />
 
       <p className="text-xs text-muted-foreground">
         Seats are held for 10 minutes. If payment is not completed, they are released automatically.

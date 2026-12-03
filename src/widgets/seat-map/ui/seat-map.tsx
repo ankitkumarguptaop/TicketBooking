@@ -8,6 +8,7 @@ import { useAppDispatch } from "@/shared/lib/store-hooks";
 import { Button } from "@/shared/ui/button";
 
 import { toggleSeat } from "../model/toggle-seat";
+import { useDropTakenSeats } from "../model/use-drop-taken-seats";
 import { ScreenIndicator } from "./screen-indicator";
 import { SeatLegend } from "./seat-legend";
 import { SeatMapSkeleton } from "./seat-map-skeleton";
@@ -21,13 +22,15 @@ export function SeatMap({ showId }: Props) {
   // RTK Query reads the clock when the query starts. Keep that out of the
   // prerendered static shell; the parent's <Suspense> shows the skeleton.
   use(io());
-  const { data, isLoading, isError, refetch } = useGetSeatMapQuery(showId);
+  // Always refetch on arrival: other people book seats while this page is closed.
+  const { data, isLoading, isError, refetch } = useGetSeatMapQuery(showId, { refetchOnMountOrArgChange: true });
   const dispatch = useAppDispatch();
+  useDropTakenSeats(showId, data);
 
   // Stable: every memoised Seat receives this, so a new function would re-render all of them.
   const handleToggle = useCallback(
     (seatId: string) => {
-      void dispatch(toggleSeat(showId, seatId));
+      dispatch(toggleSeat(showId, seatId));
     },
     [dispatch, showId],
   );

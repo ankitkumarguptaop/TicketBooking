@@ -15,6 +15,7 @@ export const selectIsSeatSelected = (state: RootState, showId: string, seatId: s
 export type SummaryLine = {
   label: string;
   seatLabels: string;
+  count: number;
   amount: number;
 };
 
@@ -46,6 +47,7 @@ export const selectBookingSummary = createSelector(
       .map((tierSeats) => ({
         label: tierLabel[tierSeats[0].tier],
         seatLabels: tierSeats.map((seat) => seat.label).join(", "),
+        count: tierSeats.length,
         amount: tierSeats.reduce((sum, seat) => sum + seat.price, 0),
       }));
 
