@@ -1,5 +1,9 @@
 import { baseApi } from "@/shared/api/base-api";
 
+type CodeSentDto = {
+  resend_available_at: string;
+};
+
 type CodeSent = {
   /** ISO date: when "Resend code" unlocks. */
   resendAvailableAt: string;
@@ -15,10 +19,15 @@ const changePasswordApi = baseApi.injectEndpoints({
     // Goes to the signed-in account's own email.
     sendChangePasswordCode: build.mutation<CodeSent, void>({
       query: () => ({ url: "/users/me/password/code", method: "POST" }),
+      transformResponse: (dto: CodeSentDto) => ({ resendAvailableAt: dto.resend_available_at }),
     }),
     // Every OTHER device is signed out: refresh the "Active sessions" list.
     changePassword: build.mutation<void, ChangePasswordRequest>({
-      query: (body) => ({ url: "/users/me/password", method: "POST", body }),
+      query: ({ code, newPassword }) => ({
+        url: "/users/me/password",
+        method: "POST",
+        body: { code, new_password: newPassword },
+      }),
       invalidatesTags: ["LoginSession"],
     }),
   }),

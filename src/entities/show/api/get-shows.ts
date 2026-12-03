@@ -20,8 +20,8 @@ async function listShows(query: URLSearchParams): Promise<Show[]> {
     query.set("page", String(pageNumber));
     const page = await serverGet<Page<ShowDto>>(`/shows?${query}`);
     if (!page) break;
-    items.push(...page.items);
-    if (page.items.length === 0 || items.length >= page.total) break;
+    items.push(...page.rows);
+    if (page.rows.length === 0 || items.length >= page.total) break;
   }
 
   return items.map(toShow);
@@ -31,14 +31,14 @@ async function listShows(query: URLSearchParams): Promise<Show[]> {
 export async function getShowsForMovie(movieId: string, dateKey: string): Promise<Show[]> {
   "use cache";
   cacheLife("minutes");
-  return listShows(new URLSearchParams({ movieId, date: dateKey }));
+  return listShows(new URLSearchParams({ movie_uuid: movieId, date: dateKey }));
 }
 
 /** Upcoming shows at one theatre on one day. `dateKey` is YYYY-MM-DD in India time. */
 export async function getShowsForTheatre(theatreId: string, dateKey: string): Promise<Show[]> {
   "use cache";
   cacheLife("minutes");
-  return listShows(new URLSearchParams({ theatreId, date: dateKey }));
+  return listShows(new URLSearchParams({ theatre_uuid: theatreId, date: dateKey }));
 }
 
 /** Every upcoming show across all movies, for the home page "Today" and "This weekend" filters. */

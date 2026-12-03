@@ -1,7 +1,8 @@
 import { baseApi } from "@/shared/api/base-api";
+import type { Page } from "@/shared/api/page";
 
 import { toBooking } from "../lib/to-booking";
-import type { BookingDto, BookingPageDto } from "../model/booking-dto";
+import type { BookingDto } from "../model/booking-dto";
 import type { Booking, BookingPage, BookingScope } from "../model/types";
 
 export const bookingsPageSize = 10;
@@ -28,7 +29,7 @@ export const bookingApi = baseApi.injectEndpoints({
           ...(scope === "all" ? {} : { scope: scope.toUpperCase() }),
         },
       }),
-      transformResponse: (dto: BookingPageDto) => ({ ...dto, items: dto.items.map(toBooking) }),
+      transformResponse: ({ rows, total, page, limit }: Page<BookingDto>) => ({ items: rows.map(toBooking), total, page, limit }),
       providesTags: (result) => [
         { type: "Booking", id: "LIST" },
         ...(result?.items.map((booking) => ({ type: "Booking" as const, id: booking.id })) ?? []),

@@ -28,7 +28,7 @@ type Props = {
   onVerified?: () => void;
 };
 
-const resendTooSoonCode = "IDENTITY_VERIFICATION_RESEND_TOO_SOON";
+const resendTooSoonCode = "VERIFICATION_RESEND_TOO_SOON";
 // Fixed positions 0-5 that never reorder, so using them as keys is safe here.
 const slotPositions = Array.from({ length: otpLength }, (_, position) => position);
 

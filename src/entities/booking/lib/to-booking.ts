@@ -58,32 +58,32 @@ export function toBooking(dto: BookingDto): Booking {
         tier,
         label: tierLabel[tier],
         count: tierSeats.length,
-        amountMinor: tierSeats.reduce((sum, seat) => sum + seat.priceAmountMinor, 0),
+        amountMinor: tierSeats.reduce((sum, seat) => sum + seat.price_amount_minor, 0),
       };
     });
 
-  const certificate = dto.movieCertificate ? (certificateLabel[dto.movieCertificate] ?? dto.movieCertificate) : null;
+  const certificate = dto.movie_certificate ? (certificateLabel[dto.movie_certificate] ?? dto.movie_certificate) : null;
 
   return {
-    id: dto.id,
-    reference: formatBookingReference(dto.id),
-    showId: dto.showId,
-    startsAt: dto.showStartsAt,
-    movieId: dto.movieId,
-    movieTitle: dto.movieTitle,
-    posterUrl: dto.moviePosterUrl,
-    posterTone: pickPosterTone(dto.movieId),
-    movieMeta: [languageName(dto.movieLanguage), certificate].filter(Boolean).join(" · "),
-    theatreName: dto.theatreName,
-    screenName: dto.screenName,
+    id: dto.uuid,
+    reference: formatBookingReference(dto.uuid),
+    showId: dto.show_uuid,
+    startsAt: dto.show_starts_at,
+    movieId: dto.movie_uuid,
+    movieTitle: dto.movie_title,
+    posterUrl: dto.movie_poster_url,
+    posterTone: pickPosterTone(dto.movie_uuid),
+    movieMeta: [languageName(dto.movie_language), certificate].filter(Boolean).join(" · "),
+    theatreName: dto.theatre_name,
+    screenName: dto.screen_name,
     status: statusByDto[dto.status],
     seatLabels: seats.map((seat) => `${seat.row}${seat.number}`).join(", "),
-    showSeatIds: seats.map((seat) => seat.showSeatId),
+    showSeatIds: seats.map((seat) => seat.show_seat_uuid),
     lines,
-    convenienceFeeMinor: dto.convenienceFeeMinor,
-    totalMinor: dto.totalAmountMinor,
-    holdExpiresAt: new Date(dto.holdExpiresAt).getTime(),
-    refundMinor: dto.refundAmountMinor,
-    refundQuote: dto.refundQuote,
+    convenienceFeeMinor: dto.convenience_fee_minor,
+    totalMinor: dto.total_amount_minor,
+    holdExpiresAt: new Date(dto.hold_expires_at).getTime(),
+    refundMinor: dto.refund_amount_minor,
+    refundQuote: dto.refund_quote && { percent: dto.refund_quote.percent, amountMinor: dto.refund_quote.amount_minor },
   };
 }

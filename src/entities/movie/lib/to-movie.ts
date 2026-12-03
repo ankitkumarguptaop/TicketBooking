@@ -33,19 +33,19 @@ function toReleaseDateKey(value: string | null): string | null {
 
 /** Maps the API shape to the one the UI uses. `todayKey` is YYYY-MM-DD in India time. */
 export function toMovie(dto: MovieDto, todayKey: string): MovieSummary {
-  const releaseDate = toReleaseDateKey(dto.releaseDate);
+  const releaseDate = toReleaseDateKey(dto.release_date);
 
   return {
-    id: dto.id,
+    id: dto.uuid,
     title: dto.title,
     description: dto.description,
     genres: dto.genres.map(toGenreLabel),
     language: dto.language ? (languageNames.of(dto.language) ?? dto.language) : null,
     certificate: dto.certificate ? certificateLabel[dto.certificate] : null,
-    durationMinutes: dto.runtimeMinutes,
+    durationMinutes: dto.runtime_minutes,
     releaseDate,
-    posterUrl: dto.posterUrl,
-    posterTone: pickPosterTone(dto.id),
+    posterUrl: dto.poster_url,
+    posterTone: pickPosterTone(dto.uuid),
     // Date keys compare correctly as strings. No release date means it is already out.
     status: releaseDate && releaseDate > todayKey ? "coming-soon" : "now-showing",
   };

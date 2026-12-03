@@ -18,7 +18,7 @@ import { useLoginMutation } from "../api/auth-api";
 import { loginSchema, type LoginValues } from "../model/login-schema";
 import { RememberMeField } from "./remember-me-field";
 
-const emailNotVerifiedCode = "IDENTITY_EMAIL_NOT_VERIFIED";
+const emailNotVerifiedCode = "EMAIL_NOT_VERIFIED";
 
 export function LoginForm() {
   const router = useRouter();

@@ -1,8 +1,8 @@
-/** A theatre as GET /theatres and GET /theatres/:id return it. */
+/** A theatre as GET /theatres and GET /theatres/:uuid return it. */
 export type TheatreDto = {
-  id: string;
+  uuid: string;
   name: string;
   city: string;
   address: string;
-  screens: { id: string; name: string; seatCount: number }[];
+  screens: { uuid: string; name: string; seat_count: number }[];
 };

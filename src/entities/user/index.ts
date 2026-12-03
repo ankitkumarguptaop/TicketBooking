@@ -7,6 +7,8 @@ export type {
   NotificationPreferenceKey,
   LoginSession,
 } from "./model/types";
+export type { UserDto } from "./model/user-dto";
+export { toUser } from "./lib/to-user";
 export { sessionSlice, sessionStarted, sessionEnded, savedUserLoaded } from "./model/session-slice";
 export { sessionPersistence } from "./model/session-persistence";
 export {

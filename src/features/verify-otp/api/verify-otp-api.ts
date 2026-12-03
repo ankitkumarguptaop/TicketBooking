@@ -1,7 +1,21 @@
-import { currentUserUpdated, type User } from "@/entities/user";
+import { currentUserUpdated, toUser, type User, type UserDto } from "@/entities/user";
 import { baseApi } from "@/shared/api/base-api";
 
-import type { CodeSent, VerificationChannel, VerificationScope, VerificationStatus } from "../model/types";
+import type {
+  CodeSent,
+  CodeSentDto,
+  VerificationChannel,
+  VerificationScope,
+  VerificationStatus,
+  VerificationStatusDto,
+} from "../model/types";
+
+const toVerificationStatus = (dto: VerificationStatusDto): VerificationStatus => ({
+  email: dto.email,
+  phone: dto.phone,
+  emailVerified: dto.email_verified,
+  phoneVerified: dto.phone_verified,
+});
 
 type SendRequest = {
   scope: VerificationScope;
@@ -23,9 +37,15 @@ const verifyOtpApi = baseApi.injectEndpoints({
     // Sign-up only: who is verifying, read from the verification cookie.
     getRegistrationVerificationStatus: build.query<VerificationStatus, void>({
       query: () => "/auth/verification/status",
+      transformResponse: toVerificationStatus,
     }),
     sendVerificationCode: build.mutation<CodeSent, SendRequest>({
       query: ({ scope, channel }) => ({ url: `${basePath[scope]}/${channel}/send`, method: "POST" }),
+      transformResponse: (dto: CodeSentDto) => ({
+        sentTo: dto.sent_to,
+        expiresAt: dto.expires_at,
+        resendAvailableAt: dto.resend_available_at,
+      }),
     }),
     // Answers with the new status. Writing it into the status cache moves
     // the sign-up screen to the next step without another request.
@@ -35,6 +55,7 @@ const verifyOtpApi = baseApi.injectEndpoints({
         method: "POST",
         body: { code },
       }),
+      transformResponse: toVerificationStatus,
       async onQueryStarted(_request, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -52,6 +73,7 @@ const verifyOtpApi = baseApi.injectEndpoints({
         method: "POST",
         body: { code },
       }),
+      transformResponse: (dto: UserDto) => toUser(dto),
       async onQueryStarted(_request, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;

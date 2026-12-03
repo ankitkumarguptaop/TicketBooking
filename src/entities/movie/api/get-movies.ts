@@ -18,7 +18,7 @@ export async function getMovies(): Promise<MovieSummary[]> {
   cacheLife("minutes");
   const page = await serverGet<Page<MovieDto>>(`/movies?limit=${maxPageSize}`);
   const todayKey = toIndiaDateKey(new Date());
-  return (page?.items ?? []).map((dto) => toMovie(dto, todayKey));
+  return (page?.rows ?? []).map((dto) => toMovie(dto, todayKey));
 }
 
 export async function getMovieById(id: string): Promise<MovieSummary | null> {

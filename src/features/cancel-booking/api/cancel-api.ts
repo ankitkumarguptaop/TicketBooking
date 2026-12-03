@@ -7,7 +7,7 @@ type CancelRequest = {
 
 const cancelApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    /** POST /bookings/:id/cancel. The API decides the refund (RefundPolicy). */
+    /** POST /bookings/:uuid/cancel. The API decides the refund (RefundPolicy). */
     cancelBooking: build.mutation<null, CancelRequest>({
       query: ({ bookingId }) => ({ url: `/bookings/${bookingId}/cancel`, method: "POST", body: {} }),
       transformResponse: () => null,

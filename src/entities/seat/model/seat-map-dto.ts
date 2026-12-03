@@ -1,23 +1,28 @@
 export type SeatCategoryDto = "REGULAR" | "PREMIUM" | "RECLINER";
 
-/** GET /shows/:id/seat-map: every sellable chair of the show, priced, with who has it. */
+export type ShowSeatStatusDto = "AVAILABLE" | "HELD" | "BOOKED";
+
+/** GET /shows/:uuid/seat-map: every sellable chair of the show, priced, with who has it. */
 export type SeatMapDto = {
-  showId: string;
+  show_uuid: string;
   seats: {
-    /** The show seat id: what POST /bookings takes. */
-    id: string;
+    /** The show seat uuid: what POST /bookings takes. */
+    uuid: string;
+    /** The physical seat in the screen layout. */
+    seat_uuid: string;
     row: string;
     number: number;
     category: SeatCategoryDto;
-    gridRow: number;
-    gridCol: number;
-    priceAmountMinor: number;
-    status: "AVAILABLE" | "HELD" | "BOOKED";
+    grid_row: number;
+    grid_col: number;
+    price_amount_minor: number;
+    currency: string;
+    status: ShowSeatStatusDto;
   }[];
 };
 
-/** Socket.IO /seat-updates "seats-changed": some seats of a show changed status. */
+/** Socket.IO "seats-changed" (room show:<uuid>): some seats of a show changed status. */
 export type SeatsChangedMessage = {
-  showId: string;
-  seats: { id: string; status: SeatMapDto["seats"][number]["status"] }[];
+  show_uuid: string;
+  seats: { uuid: string; status: ShowSeatStatusDto }[];
 };

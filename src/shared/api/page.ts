@@ -1,6 +1,6 @@
 /** Shape of every paginated list the API returns. */
 export type Page<T> = {
-  items: T[];
+  rows: T[];
   total: number;
   page: number;
   limit: number;

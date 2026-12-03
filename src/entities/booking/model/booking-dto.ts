@@ -1,39 +1,34 @@
 export type BookingStatusDto = "PENDING" | "CONFIRMED" | "EXPIRED" | "FAILED" | "CANCELLED";
 
-/** GET /bookings/:id, and each item of GET /bookings. Money in paise. */
+/** GET /bookings/:uuid, and each row of GET /bookings. Money in paise. */
 export type BookingDto = {
-  id: string;
-  showId: string;
-  showStartsAt: string;
-  movieId: string;
-  movieTitle: string;
-  moviePosterUrl: string | null;
-  movieLanguage: string | null;
-  movieCertificate: string | null;
-  theatreName: string;
-  screenName: string;
+  uuid: string;
+  user_uuid: string;
+  show_uuid: string;
+  show_starts_at: string;
+  movie_uuid: string;
+  movie_title: string;
+  movie_poster_url: string | null;
+  movie_language: string | null;
+  movie_certificate: string | null;
+  theatre_name: string;
+  screen_name: string;
   status: BookingStatusDto;
   seats: {
-    showSeatId: string;
+    show_seat_uuid: string;
+    seat_uuid: string;
     row: string;
     number: number;
     category: "REGULAR" | "PREMIUM" | "RECLINER";
-    priceAmountMinor: number;
+    price_amount_minor: number;
   }[];
-  convenienceFeeMinor: number;
-  totalAmountMinor: number;
+  convenience_fee_minor: number;
+  total_amount_minor: number;
   currency: string;
-  holdExpiresAt: string;
-  confirmedAt: string | null;
-  cancelledAt: string | null;
-  refundAmountMinor: number | null;
-  createdAt: string;
-  refundQuote: { percent: number; amountMinor: number } | null;
-};
-
-export type BookingPageDto = {
-  items: BookingDto[];
-  total: number;
-  page: number;
-  limit: number;
+  hold_expires_at: string;
+  confirmed_at: string | null;
+  cancelled_at: string | null;
+  refund_amount_minor: number | null;
+  created_at: string;
+  refund_quote: { percent: number; amount_minor: number } | null;
 };

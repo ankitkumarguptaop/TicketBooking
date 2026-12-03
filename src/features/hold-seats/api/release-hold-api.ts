@@ -8,7 +8,7 @@ type ReleaseRequest = {
 const releaseHoldApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     /**
-     * POST /bookings/:id/release-hold: gives up an unpaid hold so the seats
+     * POST /bookings/:uuid/release-hold: gives up an unpaid hold so the seats
      * are free at once instead of when the 10 minutes run out.
      * 409 when it isn't pending any more (paid, or already expired).
      */

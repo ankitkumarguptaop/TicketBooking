@@ -13,7 +13,7 @@ export async function getTheatres(): Promise<Theatre[]> {
   "use cache";
   cacheLife("minutes");
   const page = await serverGet<Page<TheatreDto>>(`/theatres?limit=${maxPageSize}`);
-  return (page?.items ?? []).map(toTheatre);
+  return (page?.rows ?? []).map(toTheatre);
 }
 
 export async function getTheatreById(id: string): Promise<Theatre | null> {

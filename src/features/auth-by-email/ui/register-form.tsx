@@ -14,7 +14,7 @@ import { TextFormField } from "@/shared/ui/text-form-field";
 import { useRegisterMutation } from "../api/auth-api";
 import { registerSchema, type RegisterValues } from "../model/register-schema";
 
-const emailTakenCode = "IDENTITY_EMAIL_ALREADY_REGISTERED";
+const emailTakenCode = "EMAIL_ALREADY_REGISTERED";
 
 export function RegisterForm() {
   const router = useRouter();

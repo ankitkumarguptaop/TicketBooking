@@ -17,6 +17,22 @@ export type CodeSent = {
   resendAvailableAt: string;
 };
 
+/** CodeSent as the API sends it. */
+export type CodeSentDto = {
+  channel: string;
+  sent_to: string;
+  expires_at: string;
+  resend_available_at: string;
+};
+
+/** VerificationStatus as the API sends it. */
+export type VerificationStatusDto = {
+  email: string;
+  phone: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+};
+
 /** Answer of GET /auth/verification/status (and of a registration confirm). */
 export type VerificationStatus = {
   email: string;

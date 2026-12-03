@@ -27,10 +27,11 @@ const seatMapApi = baseApi.injectEndpoints({
       async onCacheEntryAdded(showId, { updateCachedData, cacheDataLoaded, cacheEntryRemoved, dispatch }) {
         // WebSocket only: no long-polling fallback, so several API instances
         // work without sticky sessions.
-        const socket = io(`${env.apiUrl}/seat-updates`, { withCredentials: true, transports: ["websocket"] });
+        const socket = io(env.apiUrl, { withCredentials: true, transports: ["websocket"] });
         let wasConnected = false;
         socket.on("connect", () => {
-          socket.emit("join", showId);
+          // Joining a show room leaves any other show room this socket was in.
+          socket.emit("join-show-room", { uuid: showId });
           // Back after a drop: updates may have been missed, so reload once.
           if (wasConnected) dispatch(baseApi.util.invalidateTags([{ type: "SeatMap", id: showId }]));
           wasConnected = true;
@@ -38,10 +39,10 @@ const seatMapApi = baseApi.injectEndpoints({
         try {
           await cacheDataLoaded;
           socket.on("seats-changed", (message: SeatsChangedMessage) => {
-            if (message.showId !== showId) return;
+            if (message.show_uuid !== showId) return;
             updateCachedData((draft) => {
               for (const change of message.seats) {
-                const seat = draft.seats.entities[change.id];
+                const seat = draft.seats.entities[change.uuid];
                 if (seat) seat.status = statusByDto[change.status];
               }
             });

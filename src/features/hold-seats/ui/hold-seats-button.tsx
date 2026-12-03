@@ -33,7 +33,7 @@ export function HoldSeatsButton({ showId, showSeatIds, onSeatsTaken }: Props) {
       return;
     }
     dispatch(ownHoldCleared());
-    if (getErrorCode(result.error) === "BOOKING_SEATS_UNAVAILABLE") {
+    if (getErrorCode(result.error) === "SEATS_UNAVAILABLE") {
       onSeatsTaken();
       dispatch(holdRejected({ showId, message: "Some of those seats were just taken. Please pick again." }));
       return;

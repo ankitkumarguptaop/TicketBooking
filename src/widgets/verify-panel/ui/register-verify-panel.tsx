@@ -16,7 +16,7 @@ import { VerifyPanelSkeleton } from "./verify-panel-skeleton";
 
 /** Same three steps as the register page, so sign-up reads as one flow. */
 const steps = ["Account", "Verify email", "Verify phone (optional)"];
-const expiredCode = "AUTH_VERIFICATION_EXPIRED";
+const expiredCode = "VERIFICATION_SESSION_EXPIRED";
 
 /** Where the user was heading before sign-up (?next=...). Read on demand, so no Suspense is needed. */
 function signInPath(): string {
