@@ -1,4 +1,4 @@
-export type BookingStatusDto = "PENDING" | "CONFIRMED" | "EXPIRED" | "FAILED" | "CANCELLED";
+export type BookingStatusDto = "pending" | "confirmed" | "expired" | "failed" | "cancelled";
 
 /** GET /bookings/:uuid, and each row of GET /bookings. Money in paise. */
 export type BookingDto = {
@@ -19,7 +19,7 @@ export type BookingDto = {
     seat_uuid: string;
     row: string;
     number: number;
-    category: "REGULAR" | "PREMIUM" | "RECLINER";
+    category: "regular" | "premium" | "recliner";
     price_amount_minor: number;
   }[];
   convenience_fee_minor: number;

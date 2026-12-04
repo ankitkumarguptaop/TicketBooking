@@ -2,9 +2,9 @@ import type { SeatCategoryDto, SeatMapDto, ShowSeatStatusDto } from "../model/se
 import type { Seat, SeatSectionLayout, SeatStatus, SeatTier } from "../model/types";
 
 const tierByCategory: Record<SeatCategoryDto, SeatTier> = {
-  RECLINER: "recliner",
-  PREMIUM: "premium",
-  REGULAR: "regular",
+  recliner: "recliner",
+  premium: "premium",
+  regular: "regular",
 };
 
 const tierLabel: Record<SeatTier, string> = {
@@ -14,9 +14,11 @@ const tierLabel: Record<SeatTier, string> = {
 };
 
 export const statusByDto: Record<ShowSeatStatusDto, SeatStatus> = {
-  AVAILABLE: "available",
-  HELD: "held",
-  BOOKED: "booked",
+  available: "available",
+  held: "held",
+  booked: "booked",
+  // Shown like a sold seat: it can never be picked.
+  withdrawn: "booked",
 };
 
 /**

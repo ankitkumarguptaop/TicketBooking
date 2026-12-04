@@ -4,17 +4,17 @@ import type { BookingDto, BookingStatusDto } from "../model/booking-dto";
 import type { Booking, BookingLine, BookingSeatTier, BookingStatus } from "../model/types";
 
 const statusByDto: Record<BookingStatusDto, BookingStatus> = {
-  PENDING: "pending",
-  CONFIRMED: "confirmed",
-  EXPIRED: "expired",
-  FAILED: "failed",
-  CANCELLED: "cancelled",
+  pending: "pending",
+  confirmed: "confirmed",
+  expired: "expired",
+  failed: "failed",
+  cancelled: "cancelled",
 };
 
 const tierByCategory: Record<BookingDto["seats"][number]["category"], BookingSeatTier> = {
-  RECLINER: "recliner",
-  PREMIUM: "premium",
-  REGULAR: "regular",
+  recliner: "recliner",
+  premium: "premium",
+  regular: "regular",
 };
 
 const tierLabel: Record<BookingSeatTier, string> = { recliner: "Recliner", premium: "Premium", regular: "Regular" };
@@ -22,12 +22,12 @@ const tierOrder: BookingSeatTier[] = ["recliner", "premium", "regular"];
 
 // Same labels as the movie pages show.
 const certificateLabel: Record<string, string> = {
-  U: "U",
-  UA_7: "UA 7+",
-  UA_13: "UA 13+",
-  UA_16: "UA 16+",
-  A: "A",
-  S: "S",
+  u: "U",
+  ua_7: "UA 7+",
+  ua_13: "UA 13+",
+  ua_16: "UA 16+",
+  a: "A",
+  s: "S",
 };
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 

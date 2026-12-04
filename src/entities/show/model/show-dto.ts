@@ -10,6 +10,6 @@ export type ShowDto = {
   city: string;
   starts_at: string;
   ends_at: string;
-  status: "SCHEDULED" | "CANCELLED";
-  prices: { category: "REGULAR" | "PREMIUM" | "RECLINER"; amount_minor: number; currency: string }[];
+  status: "scheduled" | "cancelled";
+  prices: { category: "regular" | "premium" | "recliner"; amount_minor: number; currency: string }[];
 };

@@ -6,17 +6,17 @@ import { pickPosterTone } from "@/shared/lib/poster-tone";
 import type { MovieSummary } from "../model/types";
 
 const certificateLabel: Record<MovieCertificateDto, string> = {
-  U: "U",
-  UA_7: "UA 7+",
-  UA_13: "UA 13+",
-  UA_16: "UA 16+",
-  A: "A",
-  S: "S",
+  u: "U",
+  ua_7: "UA 7+",
+  ua_13: "UA 13+",
+  ua_16: "UA 16+",
+  a: "A",
+  s: "S",
 };
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 
-/** "SCI_FI" → "Sci-fi", "ACTION" → "Action". The API sends genres as enum codes. */
+/** "sci_fi" → "Sci-fi", "action" → "Action". The API sends genres as enum codes. */
 function toGenreLabel(code: string): string {
   const words = code.toLowerCase().replaceAll("_", "-");
   return words.charAt(0).toUpperCase() + words.slice(1);

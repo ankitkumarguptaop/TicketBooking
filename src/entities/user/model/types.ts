@@ -1,4 +1,4 @@
-export type UserRole = "USER" | "ADMIN";
+export type UserRole = "user" | "admin" | "super_admin";
 
 /** The signed-in user: GET/PATCH /users/me and POST /auth/login. */
 export type User = {

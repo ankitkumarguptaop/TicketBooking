@@ -29,7 +29,7 @@ export function ProfileSummary() {
         <UserAvatar name={user.fullName} className="mb-2 size-22 text-3xl" />
         <p className="font-heading text-xl font-bold">{user.fullName}</p>
         <p className="text-xs text-muted-foreground">Member since {new Date(user.createdAt).getFullYear()}</p>
-        {user.role === "ADMIN" && <Badge className="mt-1 text-[0.625rem] font-semibold">Admin</Badge>}
+        {user.role !== "user" && <Badge className="mt-1 text-[0.625rem] font-semibold">Admin</Badge>}
       </div>
       <dl className="flex w-full flex-col gap-2 text-xs">
         {contacts.map((contact) => (

@@ -1,4 +1,4 @@
-export type MovieCertificateDto = "U" | "UA_7" | "UA_13" | "UA_16" | "A" | "S";
+export type MovieCertificateDto = "u" | "ua_7" | "ua_13" | "ua_16" | "a" | "s";
 
 /** A movie as GET /movies and GET /movies/:uuid return it. `release_date` may be YYYY-MM-DD or a full ISO date-time. */
 export type MovieDto = {

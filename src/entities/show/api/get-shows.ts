@@ -54,5 +54,5 @@ export async function getShowById(id: string): Promise<Show | null> {
   cacheLife("minutes");
   if (!isUuid(id)) return null;
   const dto = await serverGet<ShowDto>(`/shows/${id}`);
-  return dto && dto.status === "SCHEDULED" ? toShow(dto) : null;
+  return dto && dto.status === "scheduled" ? toShow(dto) : null;
 }

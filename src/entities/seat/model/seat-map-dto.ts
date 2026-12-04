@@ -1,6 +1,7 @@
-export type SeatCategoryDto = "REGULAR" | "PREMIUM" | "RECLINER";
+export type SeatCategoryDto = "regular" | "premium" | "recliner";
 
-export type ShowSeatStatusDto = "AVAILABLE" | "HELD" | "BOOKED";
+/** "withdrawn": the show was cancelled; the seat is never sold. */
+export type ShowSeatStatusDto = "available" | "held" | "booked" | "withdrawn";
 
 /** GET /shows/:uuid/seat-map: every sellable chair of the show, priced, with who has it. */
 export type SeatMapDto = {
