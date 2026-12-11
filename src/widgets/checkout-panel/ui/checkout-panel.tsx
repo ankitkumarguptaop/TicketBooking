@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { useGetBookingQuery } from "@/entities/booking";
 import { ownHoldCleared, ReleaseHoldButton } from "@/features/hold-seats";
-import { PaymentForm } from "@/features/pay-booking";
+import { PaymentForm, PaymentSettling, usePaymentRedirect } from "@/features/pay-booking";
 import { selectionCleared } from "@/features/select-seats";
 import { isNotFoundError } from "@/shared/api/is-not-found";
 import { useAppDispatch } from "@/shared/lib/store-hooks";
@@ -29,6 +29,9 @@ export function CheckoutPanel({ bookingId }: Props) {
   const { data: booking, isLoading, error, refetch } = useGetBookingQuery(bookingId);
   const isHoldOver = useIsPast(booking?.holdExpiresAt ?? Number.POSITIVE_INFINITY);
   const [isPaid, setIsPaid] = useState(false);
+  const redirect = usePaymentRedirect();
+  // True once Stripe has the money: from here the API confirms the booking, we only wait.
+  const [isSettling, setIsSettling] = useState(redirect === "succeeded" || redirect === "processing");
   const isPaidRef = useRef(false);
 
   // Clear the seat picks only once this page has gone, so the seat map
@@ -70,31 +73,38 @@ export function CheckoutPanel({ bookingId }: Props) {
         Payment method
       </h2>
 
-      {booking.status === "confirmed" && !isPaid && (
-        <CheckoutMessage href={`/bookings/${bookingId}`} linkLabel="View your ticket">
-          This booking is already paid.
-        </CheckoutMessage>
+      {isSettling ? (
+        <PaymentSettling bookingId={bookingId} onConfirmed={handlePaid} />
+      ) : (
+        <>
+          {booking.status === "confirmed" && !isPaid && (
+            <CheckoutMessage href={`/bookings/${bookingId}`} linkLabel="View your ticket">
+              This booking is already paid.
+            </CheckoutMessage>
+          )}
+          {booking.status !== "confirmed" && !isPayable && (
+            <CheckoutMessage href={`/shows/${booking.showId}`} linkLabel="Pick your seats again">
+              Your seat hold has ended.
+            </CheckoutMessage>
+          )}
+
+          {isPayable && (
+            <PaymentForm
+              bookingId={bookingId}
+              amountMinor={booking.totalMinor}
+              onSubmitted={() => setIsSettling(true)}
+              redirectFailed={redirect === "failed"}
+              payBarNote="Full refund until 24 hours before the show"
+            />
+          )}
+
+          {isPayable && <ReleaseHoldButton bookingId={bookingId} showId={booking.showId} />}
+
+          <p className="hidden text-xs text-muted-foreground lg:block">
+            Test mode: no money is taken. Pay with card 4242 4242 4242 4242, any future date and any CVC.
+          </p>
+        </>
       )}
-      {booking.status !== "confirmed" && !isPayable && (
-        <CheckoutMessage href={`/shows/${booking.showId}`} linkLabel="Pick your seats again">
-          Your seat hold has ended.
-        </CheckoutMessage>
-      )}
-
-      <PaymentForm
-        bookingId={bookingId}
-        showId={booking.showId}
-        amountMinor={booking.totalMinor}
-        disabled={!isPayable || isPaid}
-        onPaid={handlePaid}
-        payBarNote="Full refund until 24 hours before the show"
-      />
-
-      {isPayable && !isPaid && <ReleaseHoldButton bookingId={bookingId} showId={booking.showId} />}
-
-      <p className="hidden text-xs text-muted-foreground lg:block">
-        Test mode: no money is taken. Pressing Pay confirms the booking.
-      </p>
     </section>
   );
 }

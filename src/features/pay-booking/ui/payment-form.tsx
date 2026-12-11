@@ -1,87 +1,66 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Elements } from "@stripe/react-stripe-js";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { PaymentMethodOption, type PaymentMethod } from "@/entities/payment";
 import { getErrorMessage } from "@/shared/api/get-error-message";
-import { formatRupees } from "@/shared/lib/format-rupees";
-import { Button } from "@/shared/ui/button";
-import { RadioGroup } from "@/shared/ui/radio-group";
+import { LoadError } from "@/shared/ui/load-error";
+import { Skeleton } from "@/shared/ui/skeleton";
 
-import { usePayBookingMutation } from "../api/pay-api";
-import { paymentSchema, type PaymentValues } from "../model/payment-schema";
-import { UpiIdField } from "./upi-id-field";
+import { useStartPaymentQuery } from "../api/pay-api";
+import { getStripe } from "../lib/stripe";
+import { buildStripeAppearance } from "../lib/stripe-appearance";
+import { StripePaymentFields } from "./stripe-payment-fields";
 
 type Props = {
   bookingId: string;
-  showId: string;
   /** Amount payable in paise, shown on the button. */
   amountMinor: number;
-  /** True when there is nothing to pay for, e.g. the seat hold ended. */
-  disabled: boolean;
-  onPaid: () => void;
+  /** Stripe took the money (or is taking it): switch to waiting for the booking. */
+  onSubmitted: () => void;
+  /** True when a bank redirect came back without the payment. */
+  redirectFailed: boolean;
   /** Short line under the Pay button in the mobile pay bar. */
   payBarNote?: ReactNode;
 };
 
-const methodOptions: { value: PaymentMethod; title: string; description: string }[] = [
-  { value: "upi", title: "UPI", description: "Pay with any UPI app" },
-  { value: "card", title: "Credit or debit card", description: "Visa, Mastercard, RuPay" },
-  { value: "netbanking", title: "Net banking", description: "All major banks" },
-  { value: "wallet", title: "Wallets", description: "Linked wallets" },
-];
+const redirectFailedMessage = "Your bank didn't approve the payment. Try again or pick another method.";
 
-export function PaymentForm({ bookingId, showId, amountMinor, disabled, onPaid, payBarNote }: Props) {
-  const [payBooking, { isLoading, error }] = usePayBookingMutation();
+export function PaymentForm({ bookingId, amountMinor, onSubmitted, redirectFailed, payBarNote }: Props) {
+  const stripePromise = getStripe();
+  const { data: payment, isLoading, error, refetch } = useStartPaymentQuery(bookingId, { skip: !stripePromise });
+  // Read once in the browser: the iframe needs plain colour values, not CSS variables.
+  const [appearance] = useState(buildStripeAppearance);
 
-  const form = useForm<PaymentValues>({
-    resolver: zodResolver(paymentSchema),
-    defaultValues: { method: "upi", upiId: "" },
-  });
+  // Paid already (e.g. in another tab) but the booking isn't confirmed yet: wait for it.
+  const isPaidAlready = payment?.status === "succeeded";
+  useEffect(() => {
+    if (isPaidAlready) onSubmitted();
+  }, [isPaidAlready, onSubmitted]);
 
-  async function handleSubmit({ method, upiId }: PaymentValues) {
-    const result = await payBooking({ bookingId, showId, method, upiId: method === "upi" ? upiId : undefined });
-    if (!result.error) onPaid();
+  if (!stripePromise) {
+    return (
+      <p role="alert" className="rounded-md bg-destructive/15 px-3 py-2 text-xs text-destructive">
+        Payments are not set up. Add NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to the app&apos;s .env.
+      </p>
+    );
   }
+  if (isLoading) return <Skeleton className="h-64 rounded-lg" />;
+  if (error) {
+    return <LoadError message={`We couldn’t start the payment. ${getErrorMessage(error)}`} onRetry={refetch} />;
+  }
+  if (!payment?.clientSecret) return <Skeleton className="h-64 rounded-lg" />;
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-4">
-      <Controller
-        control={form.control}
-        name="method"
-        render={({ field }) => (
-          <RadioGroup
-            aria-label="Payment method"
-            value={field.value}
-            onValueChange={field.onChange}
-            disabled={disabled || isLoading}
-            className="gap-3.5 lg:gap-3"
-          >
-            {methodOptions.map((option) => (
-              <PaymentMethodOption key={option.value} {...option} selected={field.value === option.value}>
-                {option.value === "upi" && field.value === "upi" && <UpiIdField control={form.control} />}
-              </PaymentMethodOption>
-            ))}
-          </RadioGroup>
-        )}
+    // A new client secret needs a new Elements: Stripe can't swap it on a mounted one.
+    <Elements key={payment.clientSecret} stripe={stripePromise} options={{ clientSecret: payment.clientSecret, appearance }}>
+      <StripePaymentFields
+        bookingId={bookingId}
+        amountMinor={amountMinor}
+        onSubmitted={onSubmitted}
+        initialError={redirectFailed ? redirectFailedMessage : null}
+        payBarNote={payBarNote}
       />
-
-      {error && (
-        <p role="alert" className="rounded-md bg-destructive/15 px-3 py-2 text-xs text-destructive">
-          Payment failed: {getErrorMessage(error)} Press Pay to try again.
-        </p>
-      )}
-
-      {/* Mobile: a bar fixed to the bottom of the screen, so Pay is always in reach.
-          It stays inside the <form>, so the button still submits it. */}
-      <div className="flex flex-col gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-border max-lg:bg-card max-lg:p-4">
-        <Button type="submit" size="lg" className="w-full" disabled={disabled || isLoading}>
-          {isLoading ? "Processing payment…" : `Pay ${formatRupees(amountMinor)}`}
-        </Button>
-        {payBarNote && <p className="text-center text-[0.6875rem] text-muted-foreground lg:hidden">{payBarNote}</p>}
-      </div>
-    </form>
+    </Elements>
   );
 }

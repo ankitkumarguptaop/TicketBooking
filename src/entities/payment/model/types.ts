@@ -1,3 +1,13 @@
-export const paymentMethods = ["upi", "card", "netbanking", "wallet"] as const;
+export type PaymentStatus = "created" | "succeeded" | "cancelled" | "partially_refunded" | "refunded";
 
-export type PaymentMethod = (typeof paymentMethods)[number];
+/** A booking's payment, as POST /payments returns it. Money in paise. */
+export type StartedPayment = {
+  id: string;
+  bookingId: string;
+  status: PaymentStatus;
+  amountMinor: number;
+  /** Last decline message from the card network, e.g. "Your card was declined." */
+  lastFailureReason: string | null;
+  /** What Stripe Elements needs to take the money; null once nothing is left to pay. */
+  clientSecret: string | null;
+};

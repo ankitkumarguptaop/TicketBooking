@@ -5,6 +5,6 @@ import { baseQueryWithRefresh } from "./base-query-with-refresh";
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithRefresh,
-  tagTypes: ["User", "SeatMap", "NotificationPreferences", "LoginSession", "Booking"],
+  tagTypes: ["User", "SeatMap", "NotificationPreferences", "LoginSession", "Booking", "Payment"],
   endpoints: () => ({}),
 });
