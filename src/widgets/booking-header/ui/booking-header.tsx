@@ -8,7 +8,7 @@ type Props = {
   subtitle: string;
   /** Zero-based: 0 seats, 1 payment, 2 ticket. */
   currentStep: number;
-  /** Mobile back arrow to the previous step (desktop has the stepper instead). */
+  /** Back arrow to the previous page, beside the title. */
   back?: ReactNode;
   /** The seat-hold countdown, when there is a hold. */
   timer?: ReactNode;

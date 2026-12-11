@@ -6,17 +6,15 @@ const payApi = baseApi.injectEndpoints({
     /**
      * POST /payments: start paying for a booking, or get back the payment
      * already started. The API makes it idempotent per booking (same payment,
-     * same Stripe PaymentIntent on every call), so it is safe as a query:
-     * a refresh or a second tab can't create a second charge.
+     * same Stripe Checkout page on every call), so a double click or a second
+     * tab can't create a second charge. A mutation, not a query: it runs on
+     * "Pay", so just opening checkout doesn't create a Stripe session.
      */
-    startPayment: build.query<StartedPayment, string>({
+    startPayment: build.mutation<StartedPayment, string>({
       query: (bookingId) => ({ url: "/payments", method: "POST", body: { booking_uuid: bookingId } }),
       transformResponse: (dto: StartedPaymentDto) => toStartedPayment(dto),
-      providesTags: (_result, _error, bookingId) => [{ type: "Payment", id: bookingId }],
-      // Always ask again when checkout opens: the payment may have moved on.
-      keepUnusedDataFor: 0,
     }),
   }),
 });
 
-export const { useStartPaymentQuery } = payApi;
+export const { useStartPaymentMutation } = payApi;

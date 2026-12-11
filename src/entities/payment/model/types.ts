@@ -8,6 +8,6 @@ export type StartedPayment = {
   amountMinor: number;
   /** Last decline message from the card network, e.g. "Your card was declined." */
   lastFailureReason: string | null;
-  /** What Stripe Elements needs to take the money; null once nothing is left to pay. */
-  clientSecret: string | null;
+  /** Stripe's hosted payment page for this booking; null once nothing is left to pay. */
+  checkoutUrl: string | null;
 };

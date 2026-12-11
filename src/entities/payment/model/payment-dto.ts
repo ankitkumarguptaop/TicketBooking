@@ -10,5 +10,5 @@ export type StartedPaymentDto = {
     status: PaymentStatus;
     last_failure_reason: string | null;
   };
-  client_secret: string | null;
+  checkout_url: string | null;
 };

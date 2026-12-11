@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { useGetBookingQuery } from "@/entities/booking";
 import { ownHoldCleared, ReleaseHoldButton } from "@/features/hold-seats";
-import { PaymentForm, PaymentSettling, usePaymentRedirect } from "@/features/pay-booking";
+import { PaymentForm, PaymentSettling, useReturnedFromPayment } from "@/features/pay-booking";
 import { selectionCleared } from "@/features/select-seats";
 import { isNotFoundError } from "@/shared/api/is-not-found";
 import { useAppDispatch } from "@/shared/lib/store-hooks";
@@ -29,9 +29,9 @@ export function CheckoutPanel({ bookingId }: Props) {
   const { data: booking, isLoading, error, refetch } = useGetBookingQuery(bookingId);
   const isHoldOver = useIsPast(booking?.holdExpiresAt ?? Number.POSITIVE_INFINITY);
   const [isPaid, setIsPaid] = useState(false);
-  const redirect = usePaymentRedirect();
+  const hasReturnedFromPayment = useReturnedFromPayment();
   // True once Stripe has the money: from here the API confirms the booking, we only wait.
-  const [isSettling, setIsSettling] = useState(redirect === "succeeded" || redirect === "processing");
+  const [isSettling, setIsSettling] = useState(hasReturnedFromPayment);
   const isPaidRef = useRef(false);
 
   // Clear the seat picks only once this page has gone, so the seat map
@@ -93,7 +93,6 @@ export function CheckoutPanel({ bookingId }: Props) {
               bookingId={bookingId}
               amountMinor={booking.totalMinor}
               onSubmitted={() => setIsSettling(true)}
-              redirectFailed={redirect === "failed"}
               payBarNote="Full refund until 24 hours before the show"
             />
           )}

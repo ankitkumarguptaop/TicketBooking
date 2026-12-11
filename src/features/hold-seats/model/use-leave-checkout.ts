@@ -3,13 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
+import { canGoBackInApp } from "@/shared/lib/can-go-back";
 import { useAppDispatch } from "@/shared/lib/store-hooks";
 
 import { useReleaseHoldMutation } from "../api/release-hold-api";
 import { ownHoldCleared } from "./seat-hold-slice";
 
 /**
- * Leaves checkout for the seat map. A pending hold is released first so
+ * Leaves checkout for the previous page (the seat map when there is none).
+ * A pending hold is released first so
  * the seats go back on sale now; if that fails (already paid or expired,
  * or offline) the user still goes back and the hold expires on its own.
  */
@@ -24,7 +26,9 @@ export function useLeaveCheckout() {
         await releaseHold({ bookingId, showId });
         dispatch(ownHoldCleared());
       }
-      router.push(`/shows/${showId}`);
+      // Back, not push: a push would leave this dead checkout one "back" press behind the seat map.
+      if (canGoBackInApp()) router.back();
+      else router.replace(`/shows/${showId}`);
     },
     [dispatch, releaseHold, router],
   );

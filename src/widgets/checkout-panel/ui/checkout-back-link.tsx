@@ -12,23 +12,23 @@ type Props = {
 };
 
 /**
- * Back to the seat map of this booking's show. While the booking is unpaid,
- * going back means cancelling the payment, so it asks first.
+ * Back to the previous page (the seat map when there is none). While the
+ * booking is unpaid, going back means cancelling the payment, so it asks first.
  */
 export function CheckoutBackLink({ bookingId }: Props) {
   use(io());
   const { data: booking } = useGetBookingQuery(bookingId);
   const [isConfirming, setIsConfirming] = useState(false);
 
-  if (!booking) return <BackLink href="/" />;
+  if (!booking) return <BackLink fallbackHref="/" />;
 
   const href = `/shows/${booking.showId}`;
-  if (booking.status !== "pending") return <BackLink href={href} />;
+  if (booking.status !== "pending") return <BackLink fallbackHref={href} />;
 
   return (
     <>
       <BackLink
-        href={href}
+        fallbackHref={href}
         onClick={(event) => {
           event.preventDefault();
           setIsConfirming(true);
